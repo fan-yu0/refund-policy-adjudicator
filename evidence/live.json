@@ -1,0 +1,48 @@
+{
+  "network": "GenLayer Studio",
+  "contract": "0xfc261255773e316aBbd32cd474178376BAfdDD1d",
+  "deploy_tx": "0x4372e3f5ce282989d18139f5d77db5437e365a0bf6903376c252dddf164a2b56",
+  "publisher": "0x1950d65deeEcefB3B952f754a7DF716f752A844C",
+  "buyer": "0xbA6b62034f5E04BAf08Ae9869879B3c33Bd257BB",
+  "policy_id": "northwind-returns",
+  "claim_id": "ord-2026-114",
+  "policy_url": "https://raw.githubusercontent.com/Fan-Yu0/refund-policy-adjudicator/master/examples/refund-policy.md",
+  "register_tx": "0x4aba73fd783efd94dcc436f194d1add994efec9c9b0e4d1a49e9907a3037b76d",
+  "open_claim_tx": "0x05e2a88590a044237ff37d2656a90316d95b4ebe555103713e4df50248023935",
+  "decide_tx": "0x187efa17ec7013f232c512f434ccc3bf70e52258239d39d664aab9aea0b044c0",
+  "claim": {
+    "buyer": "Dana K.",
+    "claim_id": "ord-2026-114",
+    "days_after_delivery": 8,
+    "decision": 1,
+    "item_damaged": false,
+    "item_opened": false,
+    "item_used": false,
+    "order_ref": "ORD-2026-114",
+    "policy_id": "northwind-returns",
+    "reason": "within policy conditions",
+    "refund_bps": 10000,
+    "round": 1,
+    "state": 1
+  },
+  "policy": {
+    "max_days_to_request": 30,
+    "merchant": "Northwind Outfitters",
+    "policy_id": "northwind-returns",
+    "policy_url": "https://raw.githubusercontent.com/Fan-Yu0/refund-policy-adjudicator/master/examples/refund-policy.md",
+    "publisher": "0x1950d65deeEcefB3B952f754a7DF716f752A844C",
+    "restocking_fee_bps": 0,
+    "round": 1,
+    "rules": {
+      "accepts_damaged": "no",
+      "accepts_used": "no",
+      "final_sale": "yes",
+      "request_window_days": "30 days",
+      "requires_unopened": "yes",
+      "restocking_fee_pct": "15%"
+    },
+    "state": 1
+  },
+  "refund_amount_for_1000000_micros": 1000000,
+  "captured_at": "2026-11-23T10:06:55Z"
+}
