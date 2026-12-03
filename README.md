@@ -27,8 +27,9 @@ deterministic decision tree run.
 
 The decision tree, in order:
 
-1. **Final sale** is recorded as an informational rule but is never a blanket
-   denial - the window and condition checks still decide the outcome.
+1. **All goods final sale** (`final_sale = yes`) -> `DENIED`. A policy that
+   marks only some categories final sale (`final_sale = partial`) is recorded
+   as information; the window and condition checks still decide the outcome.
 2. `days_after_delivery > request_window_days` -> `DENIED`.
 3. Item damaged and the policy does not accept damaged goods -> `DENIED`
    (same for used items).
@@ -72,6 +73,10 @@ python -m pytest tests -q
 Direct-mode tests mock the web fetch and the LLM call to exercise the full
 leader-side state machine: full refund, opened-item partial refund with
 `refund_amount` arithmetic, out-of-window denial, damaged/used denial,
-window and fee fallbacks when the page omits them, unreadable sources,
-fail-closed payloads, rule parsing helpers, duplicate claims and
-publisher-only withdrawal.
+all-goods final-sale denial, scoped final-sale non-denial, window and fee
+fallbacks when the page omits them, unreadable sources, fail-closed payloads,
+rule parsing helpers, duplicate claims and publisher-only withdrawal. The
+consensus tests also feed divergent nested rules directly into
+`_leader_matches` to prove a validator rejects a leader whose window, fee,
+condition flags or final-sale state disagree, rather than only comparing the
+top-level consistency string.

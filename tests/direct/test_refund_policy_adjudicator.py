@@ -30,7 +30,7 @@ def _finding():
             "requires_unopened": "yes",
             "accepts_damaged": "no",
             "accepts_used": "no",
-            "final_sale": "yes",
+            "final_sale": "partial",
         },
         "consistency": "consistent",
         "summary": "30-day window, 15% restocking on opened items.",
@@ -146,11 +146,11 @@ def test_fee_falls_back_to_publisher_when_unknown(direct_vm, direct_deploy, dire
     assert result["refund_bps"] == 8000
 
 
-def test_final_sale_rule_is_recorded_but_not_a_blanket_denial(
+def test_partial_final_sale_rule_is_recorded_but_not_a_blanket_denial(
     direct_vm, direct_deploy, direct_alice
 ):
-    """Final-sale goods do not deny every claim; the window and condition
-    rules still decide the outcome."""
+    """A policy that only marks some categories final sale must not deny every
+    claim; the window and condition rules still decide the outcome."""
     contract = direct_deploy("contracts/refund_policy_adjudicator.py")
     _register(contract, direct_vm, direct_alice)
     _claim(contract, direct_vm, direct_alice, CLAIM_D, 5)
@@ -161,7 +161,70 @@ def test_final_sale_rule_is_recorded_but_not_a_blanket_denial(
     result = contract.get_claim(CLAIM_D)
     assert result["decision"] == 1
     policy = contract.get_policy(POLICY)
-    assert policy["rules"]["final_sale"] == "yes"
+    assert policy["rules"]["final_sale"] == "partial"
+
+
+def test_all_sales_final_is_denied(direct_vm, direct_deploy, direct_alice):
+    """When the extracted final-sale rule covers all goods, it is applied to
+    the result instead of being recorded as decoration."""
+    contract = direct_deploy("contracts/refund_policy_adjudicator.py")
+    _register(contract, direct_vm, direct_alice)
+    _claim(contract, direct_vm, direct_alice, CLAIM_D, 5)
+    finding = _finding()
+    finding["rules"]["final_sale"] = "yes"
+    _mock(direct_vm, finding=finding)
+
+    contract.decide(CLAIM_D)
+
+    result = contract.get_claim(CLAIM_D)
+    assert result["decision"] == 3
+    assert result["refund_bps"] == 0
+    assert "all sales final" in result["reason"]
+    assert contract.refund_amount(CLAIM_D, 1000000) == 0
+
+
+def test_divergent_nested_rules_are_rejected(direct_deploy):
+    """Validators must compare the nested rules, not the top-level shape.
+
+    The previous comparison read top-level keys that never existed on the
+    parsed payload, so every rule key compared as ``None`` and only the
+    consistency string was checked.
+    """
+    contract = direct_deploy("contracts/refund_policy_adjudicator.py")
+    leader = _finding()
+    own = _finding()
+
+    assert contract._leader_matches(leader, own, 30, 0) is True
+
+    own["rules"]["restocking_fee_pct"] = "25%"
+    assert contract._leader_matches(leader, own, 30, 0) is False
+
+    own = _finding()
+    own["rules"]["request_window_days"] = "14 days"
+    assert contract._leader_matches(leader, own, 30, 0) is False
+
+    own = _finding()
+    own["rules"]["final_sale"] = "yes"
+    assert contract._leader_matches(leader, own, 30, 0) is False
+
+
+def test_divergent_condition_flags_are_rejected(direct_deploy):
+    contract = direct_deploy("contracts/refund_policy_adjudicator.py")
+    leader = _finding()
+    own = _finding()
+    own["rules"]["accepts_damaged"] = "yes"
+    assert contract._leader_matches(leader, own, 30, 0) is False
+
+
+def test_final_sale_state_parsing(direct_deploy):
+    contract = direct_deploy("contracts/refund_policy_adjudicator.py")
+    assert contract._final_sale_state("yes") == "all"
+    assert contract._final_sale_state("all items") == "all"
+    assert contract._final_sale_state("partial") == "partial"
+    assert contract._final_sale_state("only gift cards") == "partial"
+    assert contract._final_sale_state("no") == "none"
+    assert contract._final_sale_state("none") == "none"
+    assert contract._final_sale_state("unknown") == "unknown"
 
 
 def test_unreadable_policy_needs_review(direct_vm, direct_deploy, direct_alice):

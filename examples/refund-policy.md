@@ -16,6 +16,7 @@ restocking fee of 15% of the item price applies.
 
 Damaged goods and used items are not eligible for a refund.
 
-Gift cards and clearance items are final sale.
+Gift cards and clearance items are final sale. All other items are not final
+sale.
 
 Contact: returns@northwind.example

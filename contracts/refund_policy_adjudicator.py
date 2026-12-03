@@ -137,6 +137,21 @@ class RefundPolicyAdjudicator(gl.Contract):
             return False
         return True
 
+    def _final_sale_state(self, rule: str) -> str:
+        """Return all / partial / none / unknown for a final-sale rule."""
+        rule = (rule or "").strip().lower()
+        if rule.startswith("yes") or rule.startswith("true") or rule.startswith("all"):
+            return "all"
+        if (
+            rule.startswith("partial")
+            or rule.startswith("some")
+            or rule.startswith("only")
+        ):
+            return "partial"
+        if rule.startswith("no") or rule.startswith("none") or rule.startswith("false"):
+            return "none"
+        return "unknown"
+
     def _normalize(self, raw: object, max_days: u32, fee_bps: u32) -> dict:
         if isinstance(raw, str):
             try:
@@ -179,7 +194,7 @@ class RefundPolicyAdjudicator(gl.Contract):
             "requires_unopened": self._rule_flag(rule("requires_unopened")),
             "accepts_damaged": self._rule_flag(rule("accepts_damaged")),
             "accepts_used": self._rule_flag(rule("accepts_used")),
-            "final_sale": self._rule_flag(rule("final_sale")) and rules.get("final_sale", "") != "",
+            "final_sale": self._final_sale_state(rule("final_sale")),
         }
 
     def _is_fail_closed(self, leader: dict) -> bool:
@@ -204,20 +219,43 @@ class RefundPolicyAdjudicator(gl.Contract):
         except Exception:
             return False
 
-    def _leader_matches(self, leader: dict, own: dict) -> bool:
+    def _leader_matches(
+        self,
+        leader: dict,
+        own: dict,
+        policy_max_days: u32,
+        policy_fee_bps: u32,
+    ) -> bool:
+        """Compare the nested rules that actually determine the refund result.
+
+        Both sides are re-applied through the same deterministic policy, so a
+        validator agrees only when the window, fee, condition flags and
+        final-sale state all match. Comparing the raw top-level dicts would
+        silently ignore the nested ``rules`` object entirely.
+        """
         try:
-            keys = (
-                "request_window_days",
-                "restocking_fee_bps",
+            if str(leader.get("consistency")) != str(own.get("consistency")):
+                return False
+            leader_applied = self._apply_rules(leader, policy_max_days, policy_fee_bps)
+            own_applied = self._apply_rules(own, policy_max_days, policy_fee_bps)
+            if leader_applied["flags"] is None or own_applied["flags"] is None:
+                return (
+                    leader_applied["flags"] is None
+                    and own_applied["flags"] is None
+                )
+            if leader_applied["window"] != own_applied["window"]:
+                return False
+            if leader_applied["fee"] != own_applied["fee"]:
+                return False
+            for key in (
                 "requires_unopened",
                 "accepts_damaged",
                 "accepts_used",
                 "final_sale",
-            )
-            for key in keys:
-                if str(leader.get(key)) != str(own.get(key)):
+            ):
+                if leader_applied["flags"][key] != own_applied["flags"][key]:
                     return False
-            return str(leader.get("consistency")) == str(own.get("consistency"))
+            return True
         except Exception:
             return False
 
@@ -244,7 +282,7 @@ Return JSON only:
     "requires_unopened": "yes/no",
     "accepts_damaged": "yes/no",
     "accepts_used": "yes/no",
-    "final_sale": "yes/no"
+    "final_sale": "yes/no/partial/unknown"
   }},
   "consistency": "consistent",
   "summary": "short evidence summary"
@@ -259,7 +297,9 @@ Rules:
 - requires_unopened: whether the policy demands items be unopened to qualify.
 - accepts_damaged / accepts_used: whether the policy still grants refunds for
   damaged or used items.
-- final_sale: whether some or all goods are declared final-sale.
+- final_sale: "yes" only when the page declares all goods final sale;
+  "partial" when only some categories are final sale; "no" when none;
+  "unknown" when the page does not state it.
 - consistency is "consistent" when the page states one coherent policy,
   "conflicting" when its statements contradict each other, and
   "insufficient" when the page is unreadable or off-topic.
@@ -322,8 +362,7 @@ Rules:
             "requires_unopened": self._rule_flag(extracted["rules"]["requires_unopened"]),
             "accepts_damaged": self._rule_flag(extracted["rules"]["accepts_damaged"]),
             "accepts_used": self._rule_flag(extracted["rules"]["accepts_used"]),
-            "final_sale": self._rule_flag(extracted["rules"]["final_sale"])
-            and extracted["rules"]["final_sale"].lower() != "unknown",
+            "final_sale": self._final_sale_state(extracted["rules"]["final_sale"]),
         }
         return {"window": window, "fee": fee, "flags": flags}
 
@@ -360,7 +399,7 @@ Rules:
             except Exception:
                 return False
 
-            return self._leader_matches(leader, own)
+            return self._leader_matches(leader, own, max_days, fee_bps)
 
         result = gl.vm.run_nondet(leader_fn, validator_fn)
         if isinstance(result, gl.vm.Return):
@@ -475,7 +514,11 @@ Rules:
             window = applied["window"]
             fee = applied["fee"]
 
-            if claim.days_after_delivery > window:
+            if flags["final_sale"] == "all":
+                decision = DENIED
+                refund_bps = 0
+                reason = "policy declares all sales final"
+            elif claim.days_after_delivery > window:
                 decision = DENIED
                 refund_bps = 0
                 reason = "outside the " + str(window) + "-day window"
