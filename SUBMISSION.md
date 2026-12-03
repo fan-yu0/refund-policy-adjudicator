@@ -13,11 +13,13 @@ Refund Policy Adjudicator is a reusable GenLayer primitive for consumer e-commer
 - Repository: https://github.com/Fan-Yu0/refund-policy-adjudicator
 - Policy judged: examples/refund-policy.md
 - Claim adjudicated: examples/claim.md
-- Contract: `0xfc261255773e316aBbd32cd474178376BAfdDD1d`
-- Explorer: https://explorer-studio.genlayer.com/address/0xfc261255773e316aBbd32cd474178376BAfdDD1d
-- Deploy transaction: `0x4372e3f5ce282989d18139f5d77db5437e365a0bf6903376c252dddf164a2b56`
-- Decide transaction: `0x187efa17ec7013f232c512f434ccc3bf70e52258239d39d664aab9aea0b044c0`
-- Live result: decision `FULL_REFUND` (1), refund `10000` bps, `refund_amount(1000000) = 1000000`
+- Contract: `0xCF25aBF93Bb45a72974B41078981F06bE94c5CF3`
+- Explorer: https://explorer-studio.genlayer.com/address/0xCF25aBF93Bb45a72974B41078981F06bE94c5CF3
+- Deploy transaction: `0x81ae6ff6107f5dceca33908db2445dbc537eb7609353f9ebbc5d7dfa045ba2a4`
+- Register transaction: `0xadc6b36398a117a4944134d3006f3f2ed655a4de0449db2a7b2938a4fe820aad`
+- Claim transaction: `0x98792579f7fe5eda3730c54cc5d53d92dabddc506b43016788aa5252b95965f4`
+- Decide transaction: `0xec2535d2d6e3352cc268910d0a2c464aba86e0f9d8886a40d078776806d05b1a`
+- Live result: decision `FULL_REFUND` (1), refund `10000` bps, extracted `final_sale = partial`, `refund_amount(1000000) = 1000000`
 
 ## Reviewer checklist
 

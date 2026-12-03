@@ -1,15 +1,15 @@
 {
   "network": "GenLayer Studio",
-  "contract": "0xfc261255773e316aBbd32cd474178376BAfdDD1d",
-  "deploy_tx": "0x4372e3f5ce282989d18139f5d77db5437e365a0bf6903376c252dddf164a2b56",
-  "publisher": "0x1950d65deeEcefB3B952f754a7DF716f752A844C",
-  "buyer": "0xbA6b62034f5E04BAf08Ae9869879B3c33Bd257BB",
+  "contract": "0xCF25aBF93Bb45a72974B41078981F06bE94c5CF3",
+  "deploy_tx": "0x81ae6ff6107f5dceca33908db2445dbc537eb7609353f9ebbc5d7dfa045ba2a4",
+  "publisher": "0x71A80753f986Aa2f3b539F30F42eceF281B783c9",
+  "buyer": "Dana K.",
   "policy_id": "northwind-returns",
   "claim_id": "ord-2026-114",
   "policy_url": "https://raw.githubusercontent.com/Fan-Yu0/refund-policy-adjudicator/master/examples/refund-policy.md",
-  "register_tx": "0x4aba73fd783efd94dcc436f194d1add994efec9c9b0e4d1a49e9907a3037b76d",
-  "open_claim_tx": "0x05e2a88590a044237ff37d2656a90316d95b4ebe555103713e4df50248023935",
-  "decide_tx": "0x187efa17ec7013f232c512f434ccc3bf70e52258239d39d664aab9aea0b044c0",
+  "register_tx": "0xadc6b36398a117a4944134d3006f3f2ed655a4de0449db2a7b2938a4fe820aad",
+  "open_claim_tx": "0x98792579f7fe5eda3730c54cc5d53d92dabddc506b43016788aa5252b95965f4",
+  "decide_tx": "0xec2535d2d6e3352cc268910d0a2c464aba86e0f9d8886a40d078776806d05b1a",
   "claim": {
     "buyer": "Dana K.",
     "claim_id": "ord-2026-114",
@@ -30,19 +30,18 @@
     "merchant": "Northwind Outfitters",
     "policy_id": "northwind-returns",
     "policy_url": "https://raw.githubusercontent.com/Fan-Yu0/refund-policy-adjudicator/master/examples/refund-policy.md",
-    "publisher": "0x1950d65deeEcefB3B952f754a7DF716f752A844C",
+    "publisher": "0x71A80753f986Aa2f3b539F30F42eceF281B783c9",
     "restocking_fee_bps": 0,
     "round": 1,
     "rules": {
       "accepts_damaged": "no",
       "accepts_used": "no",
-      "final_sale": "yes",
+      "final_sale": "partial",
       "request_window_days": "30 days",
-      "requires_unopened": "yes",
+      "requires_unopened": "no",
       "restocking_fee_pct": "15%"
     },
     "state": 1
   },
-  "refund_amount_for_1000000_micros": 1000000,
-  "captured_at": "2026-11-23T10:06:55Z"
+  "refund_amount_for_1000000_micros": 1000000
 }
